@@ -41,6 +41,8 @@
   .cal td.out{color:#c4c9d2}
   .cal td.sun{color:#c0392b}
   .cal td.out.sun{color:#e6b8b3}
+  .cal td.sat{color:#2f5fa7}
+  .cal td.out.sat{color:#b3c3dd}
   .cal td.today span{display:inline-block;min-width:20px;border-bottom:2px solid var(--ink)}
   .cal tr.wk{cursor:pointer}
   .cal tr.wk:hover td{background:var(--line2)}
@@ -491,16 +493,16 @@ function renderHist(){
       </tr>`;}).join('')}</tbody></table>`;
 }
 
-/* ---------- 달력 (주차: 월~일, 목요일이 속한 달의 N번째 주) ---------- */
-const DOW = ['월','화','수','목','금','토','일'];
+/* ---------- 달력 (주차: 일~토, 목요일이 속한 달의 N번째 주) ---------- */
+const DOW = ['일','월','화','수','목','금','토'];
 function weekOfDate(dt){
-  const mon = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - ((dt.getDay()+6)%7));
-  const thu = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+3);
+  const mon = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - dt.getDay()); // 그 주 일요일
+  const thu = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+4);
   return {y:thu.getFullYear(), m:thu.getMonth()+1, w:Math.ceil(thu.getDate()/7), mon};
 }
 function weekStart(y,m,w){
-  const first = new Date(y, m-1, 1), dow = (first.getDay()+6)%7;
-  const start1 = dow > 3 ? 8 - dow : 1 - dow;
+  const first = new Date(y, m-1, 1), dow = first.getDay();
+  const start1 = dow > 4 ? 8 - dow : 1 - dow;
   return new Date(y, m-1, start1 + 7*(w-1));
 }
 let calY, calM;
@@ -522,7 +524,7 @@ function renderCal(){
     let tds = '';
     for(let i = 0; i < 7; i++){
       const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+i);
-      const c = [d.getMonth()+1 !== calM ? 'out' : '', i === 6 ? 'sun' : '', +d === +today ? 'today' : ''].join(' ');
+      const c = [d.getMonth()+1 !== calM ? 'out' : '', i === 0 ? 'sun' : (i === 6 ? 'sat' : ''), +d === +today ? 'today' : ''].join(' ');
       tds += `<td class="${c}"><span>${d.getDate()}</span></td>`;
     }
     rows += `<tr class="${cls}" data-wk="${id}" title="${o.m}월 ${o.w}주차">${tds}</tr>`;
@@ -532,7 +534,7 @@ function renderCal(){
   const wk = curWeek && db.weeks[curWeek];
   if(wk){
     const s = weekStart(wk.year, wk.month, wk.week), e = new Date(s.getFullYear(), s.getMonth(), s.getDate()+6);
-    cap = `<div class="cal-cap"><b>${wk.month}월 ${wk.week}주차</b> · ${md(s)}(월) ~ ${md(e)}(일)<br>점 표시: 보고가 등록된 주</div>`;
+    cap = `<div class="cal-cap"><b>${wk.month}월 ${wk.week}주차</b> · ${md(s)}(일) ~ ${md(e)}(토)<br>점 표시: 보고가 등록된 주</div>`;
   }
   $('#cal').innerHTML = `
     <div class="cal-nav"><button id="calPrev" title="이전 달">‹</button><b>${calY}년 ${calM}월</b><button id="calNext" title="다음 달">›</button></div>
