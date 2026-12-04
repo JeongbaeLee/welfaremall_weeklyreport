@@ -188,6 +188,18 @@
   .sub-t{font-size:14px;font-weight:700;color:var(--ink2);margin:16px 0 6px}
   .sub-t:first-child{margin-top:0}
   .img-empty{padding:36px 10px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:6px}
+  /* 붙여넣은 표 */
+  .tbl-wrap{overflow-x:auto}
+  .tbl-wrap + .tbl-wrap{margin-top:18px}
+  table.ptbl{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;background:#fff}
+  .ptbl th,.ptbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:middle}
+  .ptbl th{background:var(--head);font-weight:700;color:var(--ink);text-align:center}
+  .ptbl td.n{text-align:right;white-space:nowrap}
+  .ptbl tbody tr:nth-child(even) td{background:#fafbfd}
+  .zone-tbl{width:100%;max-height:170px;overflow:hidden;align-self:flex-start}
+  .zone-tbl .ptbl{font-size:10px;line-height:1.3}
+  .zone-tbl .ptbl th,.zone-tbl .ptbl td{padding:2px 4px}
+  .zone-cnt{font-size:11px;color:var(--muted)}
   .status-note{margin-top:28px;background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:24px;text-align:center;color:var(--muted)}
 
   .lightbox{position:fixed;inset:0;background:rgba(10,15,25,.86);display:none;align-items:center;justify-content:center;z-index:60;padding:24px;cursor:zoom-out}
@@ -307,10 +319,10 @@
     </div>
     <div class="card img-card">
       <div class="card-h">
-        <h3>현황 이미지 <span class="sub" style="font-weight:400">영업현황 · 입점제안 · 매출통계 · 회원유입</span></h3>
+        <h3>현황 자료 <span class="sub" style="font-weight:400">영업현황 · 입점제안 · 매출통계 · 회원유입</span></h3>
         <label class="sub">주차 <select id="imgWeek"></select></label>
       </div>
-      <div class="sub" style="margin:-4px 0 12px">이미지를 복사한 뒤 칸의 [붙여넣기]를 누르거나, 칸을 클릭하고 Ctrl+V 하면 바로 저장되어 대시보드 아래쪽에 표시됩니다. 같은 칸에 다시 붙이면 교체됩니다.</div>
+      <div class="sub" style="margin:-4px 0 12px">엑셀·두레이 등에서 표를 복사한 뒤 칸의 [붙여넣기]를 누르거나, 칸을 클릭하고 Ctrl+V 하면 표로 다시 그려서 대시보드 아래쪽에 표시합니다. 캡처 이미지도 넣을 수 있고, 같은 칸에 다시 붙이면 교체됩니다.</div>
       <div class="img-zones" id="imgZones"></div>
     </div>
   </section>
@@ -895,13 +907,13 @@ function stopImages(){
 function renderStatus(){
   const el = $('#statusWrap');
   if(currentPage !== 'dash' || !ready.reports || !curWeek || !db.weeks[curWeek]){ el.innerHTML = ''; return; }
-  if(imgWeek !== curWeek || !imgReady){ el.innerHTML = `<div class="status-note">현황 이미지 불러오는 중…</div>`; return; }
+  if(imgWeek !== curWeek || !imgReady){ el.innerHTML = `<div class="status-note">현황 자료 불러오는 중…</div>`; return; }
   if(!SLOTS.some(s => images[s.k])){
-    el.innerHTML = `<div class="status-note">이 주차의 영업·입점·매출·회원유입 현황 이미지가 없습니다. &nbsp;<button class="btn sm" data-go="input">보고 입력에서 추가</button></div>`;
+    el.innerHTML = `<div class="status-note">이 주차의 영업·입점·매출·회원유입 현황 자료가 없습니다. &nbsp;<button class="btn sm" data-go="input">보고 입력에서 추가</button></div>`;
     return;
   }
   // 캡처 원본 크기의 1.4배까지 키워서(카드 폭 안에서) 회의실 화면에서도 읽히게 한다
-  const one = k => images[k] ? `<img src="${esc(images[k].data)}" alt="${esc(SLOT_T[k])}" data-zoom="${k}" onload="this.style.width=Math.round(this.naturalWidth*1.4)+'px'">` : `<div class="img-empty">이미지 없음</div>`;
+  const one = k => images[k] && images[k].kind === 'table' ? tablesHTML(images[k]) : images[k] ? `<img src="${esc(images[k].data)}" alt="${esc(SLOT_T[k])}" data-zoom="${k}" onload="this.style.width=Math.round(this.naturalWidth*1.4)+'px'">` : `<div class="img-empty">이미지 없음</div>`;
   const upd = (...ks) => ks.map(k => images[k] && images[k].updatedAt).filter(Boolean).sort().pop() || '';
   const card = (title, inner, u) => `<div class="scard">${title ? `<div class="scard-h"><h3>${title}</h3>${u ? `<span class="sub">${esc(u)} 갱신</span>` : ''}</div>` : ''}<div class="scard-b">${inner}</div></div>`;
   // 섹션 제목 오른쪽에 갱신 시각
@@ -913,7 +925,9 @@ function renderStatus(){
   const both = !!(images.sales && images.entry);   // 한 장뿐이면 섹션 제목과 겹치는 카드 제목은 생략
   if(images.sales) r1.push(card(both ? '영업현황' : '', one('sales')));
   if(images.entry) r1.push(card(both ? '입점제안 현황' : '', one('entry')));
-  if(r1.length) html += secT('영업 · 입점 현황', upd('sales','entry')) + rowHTML(r1);
+  // 열이 많은 표는 반 폭에서 안 읽히므로 각각 전체 폭
+  const wide = ['sales','entry'].some(k => images[k] && images[k].kind === 'table' && tableCols(images[k]) > 6);
+  if(r1.length) html += secT('영업 · 입점 현황', upd('sales','entry')) + (wide ? r1.map(c => rowHTML([c])).join('<div style="height:20px"></div>') : rowHTML(r1));
   // 매출·회원유입 캡처는 가로로 넓은 표·차트라 반으로 줄이면 글자가 안 보인다 → 각각 전체 폭
   if(images.revDaily || images.revMall){
     const parts = [];
@@ -944,7 +958,8 @@ function renderImgInput(){
     const x = ok && images[s.k];
     return `<div class="zone ${activeSlot===s.k?'on':''}" data-slot="${s.k}" tabindex="0">
       <div class="zone-h"><b>${s.t}</b><span class="sub">${x ? esc(x.updatedAt) + ' 저장' : '&nbsp;'}</span></div>
-      <div class="zone-b">${x ? `<img src="${esc(x.data)}" alt="">` : `<div class="zone-hint">${ok ? (activeSlot===s.k ? '지금 Ctrl+V 하세요' : '이미지 복사 후<br>[붙여넣기] 또는 클릭 후 Ctrl+V') : '불러오는 중…'}</div>`}</div>
+      <div class="zone-b">${x && x.kind === 'table' ? `<div class="zone-tbl">${tablesHTML(x)}</div>` : x ? `<img src="${esc(x.data)}" alt="">` : `<div class="zone-hint">${ok ? (activeSlot===s.k ? '지금 Ctrl+V 하세요' : '표 또는 이미지 복사 후<br>[붙여넣기] 또는 클릭 후 Ctrl+V') : '불러오는 중…'}</div>`}</div>
+      ${x && x.kind === 'table' ? `<div class="zone-cnt">표 ${tableRows(x)}행 × ${tableCols(x)}열</div>` : ''}
       <div class="zone-f"><button class="btn sm primary" data-clip="${s.k}">붙여넣기</button>${x ? `<button class="btn sm danger" data-imgdel="${s.k}">삭제</button>` : ''}</div>
     </div>`;
   }).join('');
@@ -981,17 +996,101 @@ async function uploadImage(k, file){
   }catch(e){ fail(e); }
 }
 
+// 붙여넣은 표: HTML(엑셀·웹) 또는 탭 구분 텍스트를 행·열로 다시 구성한다
+const cellText = el => {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('br').forEach(b => b.replaceWith('\u2028'));
+  return c.textContent.replace(/[ \t\r\n\u00a0]+/g, ' ').split('\u2028').map(x => x.trim()).join('\n').trim();
+};
+const hidden = el => /display\s*:\s*none/i.test(el.getAttribute('style') || '');
+function parseHTMLTables(html){
+  if(!html || !/<table/i.test(html)) return null;
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  const tables = [...d.querySelectorAll('table')].filter(t => !t.parentElement.closest('table')).map(t => {
+    const rows = [];
+    for(const tr of t.rows){
+      if(hidden(tr)) continue;
+      const row = [];
+      for(const td of tr.cells){
+        if(hidden(td)) continue;
+        const v = cellText(td), c = Math.min(td.colSpan || 1, 60), r = Math.min(td.rowSpan || 1, 300);
+        row.push(c > 1 || r > 1 ? {t:v, c, r} : v);
+      }
+      // 완전히 빈 줄은 버린다 (병합 셀이 걸친 줄은 남김)
+      if(row.some(x => typeof x === 'object' || x !== '')) rows.push(row);
+    }
+    return rows;
+  }).filter(rows => rows.length);
+  return tables.length ? tables : null;
+}
+function parseTSV(text){
+  if(!text || !text.includes('\t')) return null;
+  const rows = []; let row = [], cur = '', q = false;
+  text = text.replace(/\r\n?/g, '\n');
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){
+      if(ch === '"' && text[i+1] === '"'){ cur += '"'; i++; }
+      else if(ch === '"') q = false;
+      else cur += ch;
+    }else if(ch === '"' && cur === '') q = true;
+    else if(ch === '\t'){ row.push(cur.trim()); cur = ''; }
+    else if(ch === '\n'){ row.push(cur.trim()); rows.push(row); row = []; cur = ''; }
+    else cur += ch;
+  }
+  if(cur !== '' || row.length){ row.push(cur.trim()); rows.push(row); }
+  const out = rows.filter(r => r.some(x => x !== ''));
+  return out.length ? [out] : null;
+}
+const parseTables = (html, text) => parseHTMLTables(html) || parseTSV(text);
+const cellObj = c => typeof c === 'string' ? {t:c, c:1, r:1} : c;
+const getTables = x => { try{ return JSON.parse(x.tables) || []; }catch(e){ return []; } };
+const tableRows = x => getTables(x).reduce((a, t) => a + t.length, 0);
+const tableCols = x => Math.max(0, ...getTables(x).map(t => Math.max(0, ...t.map(r => r.reduce((a, c) => a + cellObj(c).c, 0)))));
+const isNum = v => /^[-+(]?[₩$]?\s?[\d,]+(\.\d+)?\)?\s?(%|원|건|개|명|만원|억|천원|백만원|회|p|%p)?$/i.test(v);
+function tablesHTML(x){
+  return getTables(x).map(rows => {
+    // 첫 줄(첫 줄의 세로 병합이 걸친 줄까지)은 머리글로 본다
+    const headN = Math.max(1, ...(rows[0] || []).map(c => cellObj(c).r));
+    const tr = (r, tag) => `<tr>${r.map(c0 => { const c = cellObj(c0);
+      const cls = tag === 'td' && c.t && isNum(c.t) ? ' class="n"' : '';
+      return `<${tag}${c.c > 1 ? ` colspan="${c.c}"` : ''}${c.r > 1 ? ` rowspan="${c.r}"` : ''}${cls}>${esc(c.t).replace(/\n/g, '<br>')}</${tag}>`; }).join('')}</tr>`;
+    return `<div class="tbl-wrap"><table class="ptbl"><thead>${rows.slice(0, headN).map(r => tr(r, 'th')).join('')}</thead><tbody>${rows.slice(headN).map(r => tr(r, 'td')).join('')}</tbody></table></div>`;
+  }).join('');
+}
+async function uploadTable(k, tables){
+  const weekId = inWeek;
+  const json = JSON.stringify(tables);
+  if(json.length > 900000){ toast('표가 너무 커서 저장할 수 없습니다. 범위를 줄여서 복사해 주세요.'); return; }
+  toast(`${SLOT_T[k]} 저장 중…`);
+  try{
+    await setDoc(doc(fs, 'images', imgId(weekId, k)), {weekId, slot:k, kind:'table', tables:json, updatedAt:stamp(),
+      updatedBy:(auth.currentUser && auth.currentUser.email) || ''});
+    toast(`${weekLabelOf(weekId)} ${SLOT_T[k]} 표를 저장했습니다.`);
+  }catch(e){ fail(e); }
+}
+// 표가 있으면 표로(엑셀 복사에는 그림도 같이 들어 있음), 없으면 이미지로 저장
+function saveClip(k, html, text, imageFile){
+  const t = parseTables(html, text);
+  if(t) return uploadTable(k, t);
+  if(imageFile) return uploadImage(k, imageFile);
+  toast('표나 이미지를 찾지 못했습니다. 엑셀·두레이 표 범위나 캡처 이미지를 복사해 주세요.');
+}
+
 $('#imgWeek').onchange = e => { inWeek = e.target.value; activeSlot = null; renderImgInput(); };
 // [붙여넣기] 버튼: 클립보드의 이미지를 직접 읽는다 (처음 한 번 브라우저가 클립보드 권한을 묻는다)
 async function pasteFromClipboard(k){
   activeSlot = k; renderImgInput();
   if(!navigator.clipboard || !navigator.clipboard.read){ toast('이 브라우저는 버튼 붙여넣기를 지원하지 않습니다. 칸을 클릭하고 Ctrl+V 해주세요.'); return; }
   try{
+    let html = '', text = '', img = null;
     for(const item of await navigator.clipboard.read()){
+      if(!html && item.types.includes('text/html')) html = await (await item.getType('text/html')).text();
+      if(!text && item.types.includes('text/plain')) text = await (await item.getType('text/plain')).text();
       const type = item.types.find(t => t.startsWith('image/'));
-      if(type){ const b = await item.getType(type); uploadImage(k, new File([b], 'clip', {type})); return; }
+      if(!img && type) img = new File([await item.getType(type)], 'clip', {type});
     }
-    toast('클립보드에 이미지가 없습니다. 이미지를 먼저 복사해 주세요.');
+    saveClip(k, html, text, img);
   }catch(e){
     toast('클립보드를 읽지 못했습니다. 칸을 클릭하고 Ctrl+V 해주세요.');
   }
@@ -1002,7 +1101,7 @@ $('#imgZones').addEventListener('click', e => {
   const zone = e.target.closest('.zone');
   if(del){
     const k = del.dataset.imgdel;
-    if(!confirm(`${weekLabelOf(inWeek)} ${SLOT_T[k]} 이미지를 삭제할까요?`)) return;
+    if(!confirm(`${weekLabelOf(inWeek)} ${SLOT_T[k]} 자료를 삭제할까요?`)) return;
     deleteDoc(doc(fs, 'images', imgId(inWeek, k))).then(() => toast('삭제했습니다.')).catch(fail);
     return;
   }
@@ -1018,12 +1117,15 @@ $('#imgZones').addEventListener('drop', e => {
   if(f){ activeSlot = z.dataset.slot; uploadImage(activeSlot, f); }
 });
 document.addEventListener('paste', e => {
-  if(currentPage !== 'input' || (e.target && e.target.id === 'raw')) return;
-  const item = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
-  if(!item) return;
+  if(currentPage !== 'input' || !e.clipboardData) return;
+  if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const cd = e.clipboardData;
+  const item = [...cd.items].find(i => i.type.startsWith('image/'));
+  const html = cd.getData('text/html'), text = cd.getData('text/plain');
+  if(!item && !parseTables(html, text)) return;
   e.preventDefault();
-  if(!activeSlot){ toast('이미지를 넣을 칸을 먼저 클릭하세요.'); return; }
-  uploadImage(activeSlot, item.getAsFile());
+  if(!activeSlot){ toast('붙여넣을 칸(영업현황 등)을 먼저 클릭하세요.'); return; }
+  saveClip(activeSlot, html, text, item ? item.getAsFile() : null);
 });
 
 // 대시보드 이미지 크게 보기
