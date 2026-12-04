@@ -122,7 +122,10 @@
   /* 현황 이미지 입력 */
   .img-card{margin-top:20px;padding:18px}
   .img-card select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff}
-  .img-zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .img-zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .img-zones .zone{min-height:320px}
+  .img-zones .zone-b{min-height:240px}
+  .img-zones .zone-b img{max-height:280px}
   .zone{border:2px dashed var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:230px;cursor:pointer;background:#fbfcfe}
   .zone:focus{outline:none}
   .zone.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
@@ -221,7 +224,7 @@
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:70}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  @media (max-width:1400px){ .img-zones{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  
   @media (max-width:1180px){
     .layout{grid-template-columns:minmax(0,1fr) 248px}
     .layout #calSide{grid-column:2;grid-row:1}
@@ -319,10 +322,10 @@
     </div>
     <div class="card img-card">
       <div class="card-h">
-        <h3>현황 자료 <span class="sub" style="font-weight:400">영업현황 · 입점제안 · 매출통계 · 회원유입</span></h3>
+        <h3>현황 이미지 <span class="sub" style="font-weight:400">영업현황 · 입점제안현황</span></h3>
         <label class="sub">주차 <select id="imgWeek"></select></label>
       </div>
-      <div class="sub" style="margin:-4px 0 12px">엑셀·두레이 등에서 표를 복사한 뒤 칸의 [붙여넣기]를 누르거나, 칸을 클릭하고 Ctrl+V 하면 표로 다시 그려서 대시보드 아래쪽에 표시합니다. 캡처 이미지도 넣을 수 있고, 같은 칸에 다시 붙이면 교체됩니다.</div>
+      <div class="sub" style="margin:-4px 0 12px">캡처 이미지를 복사한 뒤 칸의 [붙여넣기]를 누르거나, 칸을 클릭하고 Ctrl+V 하면 바로 저장되어 선택한 주차의 대시보드 아래쪽에 표시됩니다. 같은 칸에 다시 붙이면 교체됩니다.</div>
       <div class="img-zones" id="imgZones"></div>
     </div>
   </section>
@@ -880,6 +883,8 @@ const SLOTS = [
   {k:'revMall',  t:'매출통계 · 복지몰별'},
   {k:'traffic',  t:'회원유입 현황'}
 ];
+// 매출통계·회원유입은 당분간 입력하지 않음 (다시 쓰려면 여기에 키를 추가)
+const INPUT_SLOTS = ['sales', 'entry'];
 const SLOT_T = Object.fromEntries(SLOTS.map(s => [s.k, s.t]));
 let images = {}, imgWeek = null, imgUnsub = null, imgReady = false;
 let inWeek = null, activeSlot = null;
@@ -907,9 +912,9 @@ function stopImages(){
 function renderStatus(){
   const el = $('#statusWrap');
   if(currentPage !== 'dash' || !ready.reports || !curWeek || !db.weeks[curWeek]){ el.innerHTML = ''; return; }
-  if(imgWeek !== curWeek || !imgReady){ el.innerHTML = `<div class="status-note">현황 자료 불러오는 중…</div>`; return; }
+  if(imgWeek !== curWeek || !imgReady){ el.innerHTML = `<div class="status-note">현황 이미지 불러오는 중…</div>`; return; }
   if(!SLOTS.some(s => images[s.k])){
-    el.innerHTML = `<div class="status-note">이 주차의 영업·입점·매출·회원유입 현황 자료가 없습니다. &nbsp;<button class="btn sm" data-go="input">보고 입력에서 추가</button></div>`;
+    el.innerHTML = `<div class="status-note">이 주차의 영업현황·입점제안현황 이미지가 없습니다. &nbsp;<button class="btn sm" data-go="input">보고 입력에서 추가</button></div>`;
     return;
   }
   // 캡처 원본 크기의 1.4배까지 키워서(카드 폭 안에서) 회의실 화면에서도 읽히게 한다
@@ -950,11 +955,11 @@ function renderImgInput(){
   const t = weekOfDate(new Date());
   const thisWk = wkId(t.y, t.m, t.w);
   const all = [...new Set([thisWk, ...sortedWeekIds()])].sort().reverse();
-  if(!inWeek) inWeek = all[0];
+  if(!inWeek) inWeek = (curWeek && db.weeks[curWeek]) ? curWeek : (sortedWeekIds()[0] || all[0]);
   watchImages(inWeek);
   $('#imgWeek').innerHTML = all.map(id => `<option value="${id}" ${id===inWeek?'selected':''}>${esc(weekLabelOf(id))}${db.weeks[id] ? '' : ' (주간보고 없음)'}</option>`).join('');
   const ok = imgWeek === inWeek && imgReady;
-  $('#imgZones').innerHTML = SLOTS.map(s => {
+  $('#imgZones').innerHTML = SLOTS.filter(s => INPUT_SLOTS.includes(s.k)).map(s => {
     const x = ok && images[s.k];
     return `<div class="zone ${activeSlot===s.k?'on':''}" data-slot="${s.k}" tabindex="0">
       <div class="zone-h"><b>${s.t}</b><span class="sub">${x ? esc(x.updatedAt) + ' 저장' : '&nbsp;'}</span></div>
@@ -992,7 +997,8 @@ async function uploadImage(k, file){
     const {data, w, h} = await compressImage(file);
     await setDoc(doc(fs, 'images', imgId(weekId, k)), {weekId, slot:k, data, w, h, updatedAt:stamp(),
       updatedBy:(auth.currentUser && auth.currentUser.email) || ''});
-    toast(`${weekLabelOf(weekId)} ${SLOT_T[k]} 저장했습니다.`);
+    toast(db.weeks[weekId] ? `${weekLabelOf(weekId)} ${SLOT_T[k]} 저장했습니다. 대시보드에 표시됩니다.`
+      : `${weekLabelOf(weekId)} ${SLOT_T[k]} 저장했습니다. 이 주차는 주간보고가 아직 없어서, 보고를 등록하면 대시보드에 표시됩니다.`);
   }catch(e){ fail(e); }
 }
 
