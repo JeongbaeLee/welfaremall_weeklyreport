@@ -310,9 +310,8 @@
         <h3>현황 이미지 <span class="sub" style="font-weight:400">영업현황 · 입점제안 · 매출통계 · 회원유입</span></h3>
         <label class="sub">주차 <select id="imgWeek"></select></label>
       </div>
-      <div class="sub" style="margin:-4px 0 12px">칸을 클릭한 뒤 캡처 이미지를 Ctrl+V로 붙여넣으면 바로 저장되고, 대시보드 아래쪽에 표시됩니다. 같은 칸에 다시 붙이면 교체됩니다.</div>
+      <div class="sub" style="margin:-4px 0 12px">이미지를 복사한 뒤 칸의 [붙여넣기]를 누르거나, 칸을 클릭하고 Ctrl+V 하면 바로 저장되어 대시보드 아래쪽에 표시됩니다. 같은 칸에 다시 붙이면 교체됩니다.</div>
       <div class="img-zones" id="imgZones"></div>
-      <input type="file" id="imgFile" accept="image/*" hidden>
     </div>
   </section>
 
@@ -945,8 +944,8 @@ function renderImgInput(){
     const x = ok && images[s.k];
     return `<div class="zone ${activeSlot===s.k?'on':''}" data-slot="${s.k}" tabindex="0">
       <div class="zone-h"><b>${s.t}</b><span class="sub">${x ? esc(x.updatedAt) + ' 저장' : '&nbsp;'}</span></div>
-      <div class="zone-b">${x ? `<img src="${esc(x.data)}" alt="">` : `<div class="zone-hint">${ok ? (activeSlot===s.k ? '지금 Ctrl+V 하세요' : '클릭한 뒤 Ctrl+V로 붙여넣기<br>또는 이미지 파일을 끌어놓기') : '불러오는 중…'}</div>`}</div>
-      <div class="zone-f"><button class="btn sm" data-pick="${s.k}">파일 선택</button>${x ? `<button class="btn sm danger" data-imgdel="${s.k}">삭제</button>` : ''}</div>
+      <div class="zone-b">${x ? `<img src="${esc(x.data)}" alt="">` : `<div class="zone-hint">${ok ? (activeSlot===s.k ? '지금 Ctrl+V 하세요' : '이미지 복사 후<br>[붙여넣기] 또는 클릭 후 Ctrl+V') : '불러오는 중…'}</div>`}</div>
+      <div class="zone-f"><button class="btn sm primary" data-clip="${s.k}">붙여넣기</button>${x ? `<button class="btn sm danger" data-imgdel="${s.k}">삭제</button>` : ''}</div>
     </div>`;
   }).join('');
 }
@@ -983,9 +982,22 @@ async function uploadImage(k, file){
 }
 
 $('#imgWeek').onchange = e => { inWeek = e.target.value; activeSlot = null; renderImgInput(); };
-$('#imgFile').onchange = e => { const f = e.target.files[0]; if(f && activeSlot) uploadImage(activeSlot, f); e.target.value = ''; };
+// [붙여넣기] 버튼: 클립보드의 이미지를 직접 읽는다 (처음 한 번 브라우저가 클립보드 권한을 묻는다)
+async function pasteFromClipboard(k){
+  activeSlot = k; renderImgInput();
+  if(!navigator.clipboard || !navigator.clipboard.read){ toast('이 브라우저는 버튼 붙여넣기를 지원하지 않습니다. 칸을 클릭하고 Ctrl+V 해주세요.'); return; }
+  try{
+    for(const item of await navigator.clipboard.read()){
+      const type = item.types.find(t => t.startsWith('image/'));
+      if(type){ const b = await item.getType(type); uploadImage(k, new File([b], 'clip', {type})); return; }
+    }
+    toast('클립보드에 이미지가 없습니다. 이미지를 먼저 복사해 주세요.');
+  }catch(e){
+    toast('클립보드를 읽지 못했습니다. 칸을 클릭하고 Ctrl+V 해주세요.');
+  }
+}
 $('#imgZones').addEventListener('click', e => {
-  const pick = e.target.closest('[data-pick]');
+  const clip = e.target.closest('[data-clip]');
   const del = e.target.closest('[data-imgdel]');
   const zone = e.target.closest('.zone');
   if(del){
@@ -994,8 +1006,8 @@ $('#imgZones').addEventListener('click', e => {
     deleteDoc(doc(fs, 'images', imgId(inWeek, k))).then(() => toast('삭제했습니다.')).catch(fail);
     return;
   }
+  if(clip){ pasteFromClipboard(clip.dataset.clip); return; }
   if(zone){ activeSlot = zone.dataset.slot; renderImgInput(); const z = $(`.zone[data-slot="${activeSlot}"]`); if(z) z.focus(); }
-  if(pick){ activeSlot = pick.dataset.pick; $('#imgFile').click(); }
 });
 $('#imgZones').addEventListener('dragover', e => { const z = e.target.closest('.zone'); if(!z) return; e.preventDefault(); z.classList.add('drag'); });
 $('#imgZones').addEventListener('dragleave', e => { const z = e.target.closest('.zone'); if(z) z.classList.remove('drag'); });
