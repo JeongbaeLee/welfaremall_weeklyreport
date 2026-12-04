@@ -6,60 +6,71 @@
 <title>복지몰사업팀 주간보고</title>
 <style>
   :root{
-    --bg:#f6f7f9; --card:#ffffff; --line:#e3e6ea; --line2:#eef0f3;
-    --ink:#1d2330; --ink2:#4a5263; --muted:#8a92a3;
-    --accent:#1f3a68; --accent-soft:#eef2f8; --danger:#b42318;
+    --bg:#eef1f5; --card:#ffffff; --line:#cbd3de; --line2:#e3e8ef; --head:#f2f5f9;
+    --ink:#111827; --ink2:#374151; --muted:#6b7280;
+    --accent:#1f3a68; --accent-soft:#e8eef7; --danger:#b42318;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
   button,input,select,textarea{font:inherit;color:inherit}
-  .wrap{max-width:1480px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1720px;margin:0 auto;padding:0 28px}
 
-  /* top bar */
-  .top{background:var(--card);border-bottom:1px solid var(--line)}
+  /* 상단 바 */
+  .top{background:var(--accent);color:#fff}
   .top .wrap{display:flex;align-items:center;gap:24px;height:76px}
-  .brand{font-weight:700;font-size:30px;letter-spacing:-.8px}
+  .brand{font-weight:700;font-size:30px;letter-spacing:-.8px;color:#fff}
+  .tabs{display:flex;gap:4px;margin-left:auto}
+  .tab{border:0;background:none;padding:9px 16px;border-radius:6px;cursor:pointer;color:rgba(255,255,255,.78);font-size:15px}
+  .tab:hover{background:rgba(255,255,255,.12);color:#fff}
+  .tab.on{background:#fff;color:var(--accent);font-weight:700}
+  .who-am{font-size:12px;color:rgba(255,255,255,.65)}
+  .top .btn.ghost{color:rgba(255,255,255,.8)}
+  .top .btn.ghost:hover{background:rgba(255,255,255,.12);color:#fff}
+
+  main{padding:28px 0 64px}
+  .page{display:none}
+  .page.on{display:block}
 
   /* 3단 레이아웃 */
-  .layout{display:grid;grid-template-columns:236px minmax(0,1fr) 236px;gap:20px;align-items:start}
+  .layout{display:grid;grid-template-columns:248px minmax(0,1fr) 248px;gap:24px;align-items:start}
   .layout.no-side{grid-template-columns:minmax(0,1fr)}
   .layout.no-side .side{display:none}
   .side{position:sticky;top:20px;display:flex;flex-direction:column;gap:16px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
   .panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-  .panel-h h3{font-size:14px;margin:0}
+  .panel-h h3{font-size:15px;margin:0}
 
   /* 달력 */
   .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .cal-nav b{font-size:14px}
-  .cal-nav button{border:0;background:none;cursor:pointer;padding:2px 8px;border-radius:5px;color:var(--ink2);font-size:15px}
+  .cal-nav b{font-size:15px}
+  .cal-nav button{border:0;background:none;cursor:pointer;padding:2px 8px;border-radius:5px;color:var(--ink2);font-size:16px}
   .cal-nav button:hover{background:var(--line2)}
-  table.cal{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
-  .cal th{color:var(--muted);font-weight:500;padding:3px 0}
+  table.cal{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+  .cal th{color:var(--muted);font-weight:600;padding:3px 0}
   .cal td{padding:5px 0;color:var(--ink)}
-  .cal td.out{color:#c4c9d2}
+  .cal td.out{color:#b8bfca}
   .cal td.sun{color:#c0392b}
-  .cal td.out.sun{color:#e6b8b3}
+  .cal td.out.sun{color:#e3b3ad}
   .cal td.sat{color:#2f5fa7}
-  .cal td.out.sat{color:#b3c3dd}
+  .cal td.out.sat{color:#adbfdc}
   .cal td.today span{display:inline-block;min-width:20px;border-bottom:2px solid var(--ink)}
   .cal tr.wk{cursor:pointer}
   .cal tr.wk:hover td{background:var(--line2)}
   .cal tr.has td:first-child::after{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--accent);margin-left:2px;vertical-align:middle;position:absolute}
   .cal tr.has td:first-child{position:relative}
-  .cal tr.sel td{background:var(--accent-soft);color:var(--accent);font-weight:600}
-  .cal tr.sel td.out{color:#8fa3c4}
+  .cal tr.sel td{background:var(--accent);color:#fff;font-weight:600}
+  .cal tr.sel td.out{color:#b9c6dc}
   .cal tr.sel td:first-child{border-radius:6px 0 0 6px}
   .cal tr.sel td:last-child{border-radius:0 6px 6px 0}
-  .cal-cap{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
-  .cal-cap b{color:var(--accent);font-weight:600}
+  .cal-cap{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5;border-top:1px solid var(--line2);padding-top:10px}
+  .cal-cap b{color:var(--accent);font-weight:700}
 
   /* 링크 */
   .links{list-style:none;margin:0;padding:0}
-  .links li{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line2);padding:7px 0}
+  .links li{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line2);padding:9px 0}
   .links li:first-child{border-top:0}
-  .links a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .links a{flex:1;min-width:0;color:var(--ink);text-decoration:none;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .links a:hover{color:var(--accent);text-decoration:underline}
   .links .lk-tools{display:none;gap:0}
   .links li:hover .lk-tools{display:flex}
@@ -70,17 +81,9 @@
   .lk-form input{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;width:100%}
   .lk-form .row2{display:flex;gap:4px;justify-content:flex-end}
   .lk-empty{font-size:12px;color:var(--muted);padding:6px 0}
-  .tabs{display:flex;gap:4px;margin-left:auto}
-  .tab{border:0;background:none;padding:8px 14px;border-radius:6px;cursor:pointer;color:var(--ink2)}
-  .tab:hover{background:var(--line2)}
-  .tab.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
-
-  main{padding:24px 0 48px}
-  .page{display:none}
-  .page.on{display:block}
 
   .btn{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:6px;cursor:pointer;white-space:nowrap}
-  .btn:hover{border-color:#c9ced6}
+  .btn:hover{border-color:#a9b3c1}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .btn.primary:hover{opacity:.92}
   .btn.sm{padding:3px 9px;font-size:12px}
@@ -89,16 +92,16 @@
   .btn.danger{color:var(--danger)}
   .btn:disabled{opacity:.45;cursor:default}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px}
   h2{font-size:18px;margin:0;letter-spacing:-.3px}
   .sub{color:var(--muted);font-size:13px}
 
-  /* input page */
+  /* 입력 */
   .in-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
   .in-grid .card{padding:18px}
-  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
-  .card-h h3{font-size:15px;margin:0}
-  textarea#raw{width:100%;min-height:460px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px;line-height:1.6;background:#fcfcfd}
+  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+  .card-h h3{font-size:16px;margin:0}
+  textarea#raw{width:100%;min-height:420px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:12px;line-height:1.6;background:#fcfcfd}
   textarea#raw:focus,input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
   .editing-bar{display:none;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:10px 14px;margin-bottom:16px;align-items:center;justify-content:space-between}
   .editing-bar.on{display:flex}
@@ -116,75 +119,121 @@
   .pv li{margin:1px 0}
   .in-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 
-  /* dashboard */
-  .dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
-  .dash-title h1{font-size:24px;margin:0;letter-spacing:-.5px}
-  .dash-ctrl{display:flex;gap:6px;align-items:center}
-  .dash-ctrl select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;align-items:baseline;justify-content:space-between}
-  .stat .k{color:var(--ink2);font-size:13px}
-  .stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
-  .stat .v small{font-size:13px;font-weight:500;color:var(--muted);margin-left:2px}
+  /* 현황 이미지 입력 */
+  .img-card{margin-top:20px;padding:18px}
+  .img-card select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff}
+  .img-zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .zone{border:2px dashed var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:230px;cursor:pointer;background:#fbfcfe}
+  .zone:focus{outline:none}
+  .zone.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+  .zone.drag{border-color:var(--accent)}
+  .zone-h{display:flex;flex-direction:column;gap:0}
+  .zone-h b{font-size:14px}
+  .zone-h .sub{font-size:11px}
+  .zone-b{flex:1;display:flex;align-items:center;justify-content:center;min-height:130px;overflow:hidden}
+  .zone-b img{max-width:100%;max-height:170px;object-fit:contain;border:1px solid var(--line2);background:#fff}
+  .zone-hint{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+  .zone.on .zone-hint{color:var(--accent);font-weight:600}
+  .zone-f{display:flex;gap:6px}
 
-  .board{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  .row{display:grid;grid-template-columns:130px 1fr 1fr;border-top:1px solid var(--line)}
+  /* 대시보드 */
+  .dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--accent)}
+  .dash-title h1{font-size:30px;font-weight:800;margin:0;letter-spacing:-.6px;line-height:1.2}
+  .dash-title .range{font-size:15px;color:var(--ink2);margin-top:4px;font-variant-numeric:tabular-nums}
+  .dash-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .kpis{display:flex;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+  .kpis span{padding:7px 16px;font-size:14px;color:var(--ink2);border-left:1px solid var(--line);white-space:nowrap}
+  .kpis span:first-child{border-left:0}
+  .kpis b{font-size:20px;color:var(--ink);margin:0 2px;font-variant-numeric:tabular-nums}
+  .dash-ctrl{display:flex;gap:6px;align-items:center}
+  .dash-ctrl select{border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:#fff}
+
+  .board{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .row{display:grid;grid-template-columns:150px 1fr 1fr;border-top:1px solid var(--line)}
   .row:first-child{border-top:0}
-  .row.head{background:#fafbfc;font-size:12px;color:var(--muted);font-weight:600}
-  .row.head > div{padding:9px 16px}
-  .cell{padding:14px 16px;border-left:1px solid var(--line2);min-width:0}
+  .row.head{background:var(--head);font-size:14px;color:var(--ink);font-weight:700}
+  .row.head > div{padding:11px 20px;border-left:1px solid var(--line)}
+  .row.head > div:first-child{border-left:0}
+  .cell{padding:16px 20px;border-left:1px solid var(--line);min-width:0}
   .cell:first-child{border-left:0}
+  .cell.who{background:#f8fafc}
   .who{display:flex;flex-direction:column;gap:6px}
-  .who .nm{font-weight:700;font-size:15px}
+  .who .nm{font-weight:700;font-size:17px}
   .who .tools{display:flex;gap:2px;margin-left:-6px}
   .items{list-style:none;margin:0;padding:0}
-  .items li{position:relative;padding-left:12px;margin:2px 0;word-break:keep-all;overflow-wrap:anywhere}
-  .items li::before{content:"";position:absolute;left:1px;top:.72em;width:4px;height:4px;border-radius:50%;background:#aab1bf}
+  .items li{position:relative;padding-left:14px;margin:3px 0;word-break:keep-all;overflow-wrap:anywhere}
+  .items li::before{content:"";position:absolute;left:1px;top:.7em;width:5px;height:5px;border-radius:50%;background:#64748b}
   .items .subs{list-style:none;padding:0;margin:1px 0 3px}
-  .items .subs li{color:var(--ink2);font-size:13px;padding-left:14px}
-  .items .subs li::before{content:"ㄴ";background:none;width:auto;height:auto;top:0;left:0;font-size:11px;color:var(--muted)}
-  .date{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border-radius:4px;background:var(--accent-soft);color:var(--accent);margin-left:5px;vertical-align:1px;font-variant-numeric:tabular-nums}
-  .none{color:var(--muted);font-size:13px}
-  .other{grid-column:2 / 4;padding:0 16px 12px;font-size:13px;color:var(--ink2)}
+  .items .subs li{color:var(--ink2);font-size:14px;padding-left:16px}
+  .items .subs li::before{content:"ㄴ";background:none;width:auto;height:auto;top:0;left:0;font-size:12px;color:var(--muted)}
+  .date{display:inline-block;font-size:12px;line-height:1;padding:3px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent);font-weight:600;margin-left:6px;vertical-align:1px;font-variant-numeric:tabular-nums}
+  .none{color:var(--muted);font-size:14px}
+  .other{grid-column:2 / 4;padding:0 20px 14px;font-size:14px;color:var(--ink2)}
   .other b{font-weight:600;color:var(--muted);margin-right:6px}
   .dash-empty{padding:60px 20px;text-align:center;color:var(--muted)}
-  .foot{margin-top:10px;font-size:12px;color:var(--muted);text-align:right}
+  .foot{margin-top:8px;font-size:12px;color:var(--muted);text-align:right}
 
-  /* history */
+  /* 현황 (전체 폭) */
+  .status-wrap{margin-top:8px}
+  .status-wrap:empty{display:none}
+  .sec-t{margin:30px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .sec-t h2{font-size:21px;font-weight:800;padding-left:12px;border-left:5px solid var(--accent);line-height:1.15}
+  .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+  .sgrid.one{grid-template-columns:minmax(0,1fr)}
+  .scard{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .scard-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 18px;background:var(--head);border-bottom:1px solid var(--line)}
+  .scard-h h3{font-size:16px;margin:0}
+  .scard-b{padding:16px}
+  .scard-b img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto;cursor:zoom-in}
+  .sub-t{font-size:14px;font-weight:700;color:var(--ink2);margin:16px 0 6px}
+  .sub-t:first-child{margin-top:0}
+  .img-empty{padding:36px 10px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line);border-radius:6px}
+  .status-note{margin-top:28px;background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:24px;text-align:center;color:var(--muted)}
+
+  .lightbox{position:fixed;inset:0;background:rgba(10,15,25,.86);display:none;align-items:center;justify-content:center;z-index:60;padding:24px;cursor:zoom-out}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:96vw;max-height:94vh;background:#fff}
+
+  /* 히스토리 */
   .hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
   table.hist{width:100%;border-collapse:collapse;background:var(--card)}
-  .hist th,.hist td{padding:11px 16px;border-top:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle}
-  .hist thead th{border-top:0;background:#fafbfc;color:var(--muted);font-weight:600;font-size:12px}
+  .hist th,.hist td{padding:12px 18px;border-top:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+  .hist thead th{border-top:0;background:var(--head);color:var(--ink);font-weight:700;font-size:13px}
   .hist tbody tr{cursor:pointer}
-  .hist tbody tr:hover{background:#fafbfc}
-  .hist .wk{font-weight:600;font-size:14px}
+  .hist tbody tr:hover{background:#f8fafc}
+  .hist .wk{font-weight:700;font-size:15px}
   .hist .num{font-variant-numeric:tabular-nums}
   .hist .names{color:var(--ink2)}
   .hist .act{text-align:right;white-space:nowrap}
 
-  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:70}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  @media (max-width:1400px){ .img-zones{grid-template-columns:repeat(3,minmax(0,1fr))} }
   @media (max-width:1180px){
-    .layout{grid-template-columns:minmax(0,1fr) 236px}
+    .layout{grid-template-columns:minmax(0,1fr) 248px}
     .layout #calSide{grid-column:2;grid-row:1}
     .layout #linkSide{grid-column:2;grid-row:2}
     .layout .center{grid-column:1;grid-row:1 / span 2}
     .layout.no-side .center{grid-row:auto}
   }
+  @media (max-width:980px){ .sgrid{grid-template-columns:1fr} }
   @media (max-width:860px){
+    .wrap{padding:0 16px}
     .layout,.layout.no-side{grid-template-columns:1fr}
     .layout #calSide,.layout #linkSide,.layout .center{grid-column:auto;grid-row:auto}
     .side{position:static}
+    .top .wrap{height:auto;flex-wrap:wrap;padding-top:12px;padding-bottom:8px;gap:8px}
     .brand{font-size:22px}
+    .tabs{margin-left:0}
     .in-grid{grid-template-columns:1fr}
+    .img-zones{grid-template-columns:repeat(2,minmax(0,1fr))}
     .row{grid-template-columns:1fr}
     .row.head{display:none}
     .cell{border-left:0;border-top:1px solid var(--line2)}
     .cell:first-child{border-top:0}
     .cell[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
     .other{grid-column:auto}
-    .stats{grid-template-columns:1fr}
     .hist .names,.hist .upd{display:none}
   }
 
@@ -196,7 +245,6 @@
   .login-box input{border:1px solid var(--line);border-radius:8px;padding:9px 12px}
   .login-box .btn{padding:9px 14px;margin-top:4px}
   .lg-err{color:var(--danger);font-size:13px;min-height:18px}
-  .who-am{font-size:12px;color:var(--muted)}
   @media (max-width:860px){.who-am{display:none}}
 </style>
 </head>
@@ -257,6 +305,15 @@
         </div>
       </div>
     </div>
+    <div class="card img-card">
+      <div class="card-h">
+        <h3>현황 이미지 <span class="sub" style="font-weight:400">영업현황 · 입점제안 · 매출통계 · 회원유입</span></h3>
+        <label class="sub">주차 <select id="imgWeek"></select></label>
+      </div>
+      <div class="sub" style="margin:-4px 0 12px">칸을 클릭한 뒤 캡처 이미지를 Ctrl+V로 붙여넣으면 바로 저장되고, 대시보드 아래쪽에 표시됩니다. 같은 칸에 다시 붙이면 교체됩니다.</div>
+      <div class="img-zones" id="imgZones"></div>
+      <input type="file" id="imgFile" accept="image/*" hidden>
+    </div>
   </section>
 
   <!-- 대시보드 -->
@@ -281,7 +338,9 @@
       <div id="links"></div>
     </div>
   </aside>
-</div></main>
+</div>
+<section class="status-wrap" id="statusWrap"></section>
+</main>
 <div class="login" id="login">
   <form class="login-box" id="lgForm">
     <h2>복지몰사업팀 주간보고</h2>
@@ -292,12 +351,13 @@
     <div class="lg-err" id="lgErr"></div>
   </form>
 </div>
+<div class="lightbox" id="lightbox"><img alt=""></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, collection, doc, onSnapshot, deleteDoc, addDoc, updateDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, collection, doc, onSnapshot, deleteDoc, addDoc, updateDoc, writeBatch, setDoc, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 /* ===== Firebase 설정값 (프로젝트 설정 > 내 앱 > SDK 설정 및 구성) ===== */
 const firebaseConfig = {
@@ -420,15 +480,22 @@ function itemHTML(it){
 const listHTML = arr => arr && arr.length ? `<ul class="items">${arr.map(itemHTML).join('')}</ul>` : `<div class="none">내용 없음</div>`;
 
 let curWeek = null;
+function weekRange(wk){
+  const s = weekStart(wk.year, wk.month, wk.week), e = new Date(s.getFullYear(), s.getMonth(), s.getDate()+6);
+  const md = d => `${d.getMonth()+1}/${d.getDate()}`;
+  return `${s.getFullYear()}. ${md(s)}(일) ~ ${md(e)}(토)`;
+}
 function renderDash(){
   const el = $('#dash');
   if(!ready.reports){ el.innerHTML = `<div class="card dash-empty">불러오는 중…</div>`; return; }
   const ids = sortedWeekIds();
   if(!ids.length){
     el.innerHTML = `<div class="card dash-empty">아직 저장된 주간보고가 없습니다.<br><br><button class="btn primary" data-go="input">보고 입력하기</button></div>`;
+    renderStatus();
     return;
   }
   if(!curWeek || !db.weeks[curWeek]) curWeek = ids[0];
+  watchImages(curWeek);
   const wk = db.weeks[curWeek];
   const reps = sortedReports(wk);
   const nThis = reps.reduce((a,r)=>a+r.thisWeek.length,0);
@@ -437,17 +504,22 @@ function renderDash(){
   const lastRep = reps.slice().sort((a,b)=>(a.updatedAt||'').localeCompare(b.updatedAt||'')).pop();
   el.innerHTML = `
     <div class="dash-head">
-      <div class="dash-title"><h1>${esc(wk.label)}</h1></div>
-      <div class="dash-ctrl">
-        <button class="btn" id="prevWk" ${idx >= ids.length-1 ? 'disabled' : ''} title="이전 주차">‹</button>
-        <select id="wkSel">${ids.map(id=>`<option value="${id}" ${id===curWeek?'selected':''}>${esc(db.weeks[id].label)}</option>`).join('')}</select>
-        <button class="btn" id="nextWk" ${idx <= 0 ? 'disabled' : ''} title="다음 주차">›</button>
+      <div class="dash-title">
+        <h1>${esc(wk.label)}</h1>
+        <div class="range">${weekRange(wk)}</div>
       </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><span class="k">보고 인원</span><span class="v">${reps.length}<small>명</small></span></div>
-      <div class="stat"><span class="k">금주 진행사항</span><span class="v">${nThis}<small>건</small></span></div>
-      <div class="stat"><span class="k">차주 진행예정</span><span class="v">${nNext}<small>건</small></span></div>
+      <div class="dash-right">
+        <div class="kpis">
+          <span>보고 <b>${reps.length}</b>명</span>
+          <span>금주 진행 <b>${nThis}</b>건</span>
+          <span>차주 예정 <b>${nNext}</b>건</span>
+        </div>
+        <div class="dash-ctrl">
+          <button class="btn" id="prevWk" ${idx >= ids.length-1 ? 'disabled' : ''} title="이전 주차">‹</button>
+          <select id="wkSel">${ids.map(id=>`<option value="${id}" ${id===curWeek?'selected':''}>${esc(db.weeks[id].label)}</option>`).join('')}</select>
+          <button class="btn" id="nextWk" ${idx <= 0 ? 'disabled' : ''} title="다음 주차">›</button>
+        </div>
+      </div>
     </div>
     <div class="board">
       <div class="row head"><div>담당자</div><div>금주 진행사항</div><div>차주 진행예정</div></div>
@@ -470,6 +542,7 @@ function renderDash(){
   $('#prevWk').onclick = () => { curWeek = ids[idx+1]; calFollow(); renderDash(); };
   $('#nextWk').onclick = () => { curWeek = ids[idx-1]; calFollow(); renderDash(); };
   renderCal();
+  renderStatus();
 }
 
 function renderHist(){
@@ -689,12 +762,14 @@ function go(p){
   $('#layout').classList.toggle('no-side', p === 'input');
   if(p === 'dash'){ calFollow(); renderDash(); renderCal(); }
   if(p === 'hist'){ renderHist(); renderCal(); }
+  if(p === 'input') renderImgInput();
+  renderStatus();
   window.scrollTo(0,0);
 }
 function refresh(){
   if(currentPage === 'dash') renderDash();
   if(currentPage === 'hist') renderHist();
-  if(currentPage === 'input' && parsed.length) validate();
+  if(currentPage === 'input'){ if(parsed.length) validate(); renderImgInput(); }
   renderCal();
 }
 let tt;
@@ -786,6 +861,167 @@ function migrateLocal(){
   writeReports(list, null).then(() => { done(); toast(`${list.length}건 옮겼습니다.`); }).catch(fail);
 }
 
+/* ---------- 현황 이미지 (주차별 5종) ---------- */
+const SLOTS = [
+  {k:'sales',    t:'영업현황'},
+  {k:'entry',    t:'입점제안 현황'},
+  {k:'revDaily', t:'매출통계 · 일자별'},
+  {k:'revMall',  t:'매출통계 · 복지몰별'},
+  {k:'traffic',  t:'회원유입 현황'}
+];
+const SLOT_T = Object.fromEntries(SLOTS.map(s => [s.k, s.t]));
+let images = {}, imgWeek = null, imgUnsub = null, imgReady = false;
+let inWeek = null, activeSlot = null;
+const imgId = (weekId, k) => `${weekId}__${k}`;
+
+function watchImages(id){
+  if(id === imgWeek) return;
+  if(imgUnsub){ imgUnsub(); imgUnsub = null; }
+  imgWeek = id; images = {}; imgReady = false;
+  if(!id || !fs) return;
+  imgUnsub = onSnapshot(query(collection(fs, 'images'), where('weekId', '==', id)), snap => {
+    images = {};
+    snap.forEach(d => { const x = d.data(); images[x.slot] = x; });
+    imgReady = true;
+    renderStatus();
+    renderImgInput();
+  }, fail);
+}
+function stopImages(){
+  if(imgUnsub){ imgUnsub(); imgUnsub = null; }
+  imgWeek = null; images = {}; imgReady = false;
+}
+
+// 대시보드 하단 현황
+function renderStatus(){
+  const el = $('#statusWrap');
+  if(currentPage !== 'dash' || !ready.reports || !curWeek || !db.weeks[curWeek]){ el.innerHTML = ''; return; }
+  if(imgWeek !== curWeek || !imgReady){ el.innerHTML = `<div class="status-note">현황 이미지 불러오는 중…</div>`; return; }
+  if(!SLOTS.some(s => images[s.k])){
+    el.innerHTML = `<div class="status-note">이 주차의 영업·입점·매출·회원유입 현황 이미지가 없습니다. &nbsp;<button class="btn sm" data-go="input">보고 입력에서 추가</button></div>`;
+    return;
+  }
+  // 캡처 원본 크기의 1.4배까지 키워서(카드 폭 안에서) 회의실 화면에서도 읽히게 한다
+  const one = k => images[k] ? `<img src="${esc(images[k].data)}" alt="${esc(SLOT_T[k])}" data-zoom="${k}" onload="this.style.width=Math.round(this.naturalWidth*1.4)+'px'">` : `<div class="img-empty">이미지 없음</div>`;
+  const upd = (...ks) => ks.map(k => images[k] && images[k].updatedAt).filter(Boolean).sort().pop() || '';
+  const card = (title, inner, u) => `<div class="scard">${title ? `<div class="scard-h"><h3>${title}</h3>${u ? `<span class="sub">${esc(u)} 갱신</span>` : ''}</div>` : ''}<div class="scard-b">${inner}</div></div>`;
+  // 섹션 제목 오른쪽에 갱신 시각
+  const secT = (t, u) => `<div class="sec-t"><h2>${t}</h2>${u ? `<span class="sub">${esc(u)} 갱신</span>` : ''}</div>`;
+  // 한 줄에 카드가 하나뿐이면 전체 폭을 쓴다 (예: 영업현황·입점제안을 한 장으로 캡처한 경우)
+  const rowHTML = cards => `<div class="sgrid ${cards.length === 1 ? 'one' : ''}">${cards.join('')}</div>`;
+  let html = '';
+  const r1 = [];
+  const both = !!(images.sales && images.entry);   // 한 장뿐이면 섹션 제목과 겹치는 카드 제목은 생략
+  if(images.sales) r1.push(card(both ? '영업현황' : '', one('sales')));
+  if(images.entry) r1.push(card(both ? '입점제안 현황' : '', one('entry')));
+  if(r1.length) html += secT('영업 · 입점 현황', upd('sales','entry')) + rowHTML(r1);
+  // 매출·회원유입 캡처는 가로로 넓은 표·차트라 반으로 줄이면 글자가 안 보인다 → 각각 전체 폭
+  if(images.revDaily || images.revMall){
+    const parts = [];
+    if(images.revDaily) parts.push(`<div class="sub-t">일자별</div>${one('revDaily')}`);
+    if(images.revMall) parts.push(`<div class="sub-t">복지몰별</div>${one('revMall')}`);
+    html += secT('매출 통계', upd('revDaily','revMall')) + rowHTML([card('', parts.join(''))]);
+  }
+  if(images.traffic) html += secT('회원 유입 현황', upd('traffic')) + rowHTML([card('', one('traffic'))]);
+  el.innerHTML = html;
+}
+
+// 보고 입력 화면의 이미지 칸
+function weekLabelOf(id){
+  if(db.weeks[id]) return db.weeks[id].label;
+  const [y,m,w] = id.split('-').map(Number);
+  return wkLabel(y,m,w);
+}
+function renderImgInput(){
+  if(currentPage !== 'input' || !ready.reports) return;
+  const t = weekOfDate(new Date());
+  const thisWk = wkId(t.y, t.m, t.w);
+  const all = [...new Set([thisWk, ...sortedWeekIds()])].sort().reverse();
+  if(!inWeek) inWeek = all[0];
+  watchImages(inWeek);
+  $('#imgWeek').innerHTML = all.map(id => `<option value="${id}" ${id===inWeek?'selected':''}>${esc(weekLabelOf(id))}${db.weeks[id] ? '' : ' (주간보고 없음)'}</option>`).join('');
+  const ok = imgWeek === inWeek && imgReady;
+  $('#imgZones').innerHTML = SLOTS.map(s => {
+    const x = ok && images[s.k];
+    return `<div class="zone ${activeSlot===s.k?'on':''}" data-slot="${s.k}" tabindex="0">
+      <div class="zone-h"><b>${s.t}</b><span class="sub">${x ? esc(x.updatedAt) + ' 저장' : '&nbsp;'}</span></div>
+      <div class="zone-b">${x ? `<img src="${esc(x.data)}" alt="">` : `<div class="zone-hint">${ok ? (activeSlot===s.k ? '지금 Ctrl+V 하세요' : '클릭한 뒤 Ctrl+V로 붙여넣기<br>또는 이미지 파일을 끌어놓기') : '불러오는 중…'}</div>`}</div>
+      <div class="zone-f"><button class="btn sm" data-pick="${s.k}">파일 선택</button>${x ? `<button class="btn sm danger" data-imgdel="${s.k}">삭제</button>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+// 붙여넣은 이미지를 WebP로 줄여서 Firestore 문서 한도(1MB) 안에 맞춘다
+async function compressImage(file){
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  URL.revokeObjectURL(url);
+  const w = img.naturalWidth, h = img.naturalHeight;
+  let scale = Math.min(1, 2200 / w);
+  for(let n = 0; n < 8; n++){
+    const cw = Math.round(w*scale), ch = Math.round(h*scale);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,cw,ch); g.drawImage(img, 0, 0, cw, ch);
+    for(const q of [0.92, 0.85, 0.75]){
+      const d = c.toDataURL('image/webp', q);
+      if(d.length < 950000) return {data:d, w:cw, h:ch};
+    }
+    scale *= 0.8;
+  }
+  throw new Error('이미지가 너무 커서 저장할 수 없습니다.');
+}
+async function uploadImage(k, file){
+  if(!file || !/^image\//.test(file.type)){ toast('이미지 파일만 넣을 수 있습니다.'); return; }
+  const weekId = inWeek;
+  toast(`${SLOT_T[k]} 저장 중…`);
+  try{
+    const {data, w, h} = await compressImage(file);
+    await setDoc(doc(fs, 'images', imgId(weekId, k)), {weekId, slot:k, data, w, h, updatedAt:stamp(),
+      updatedBy:(auth.currentUser && auth.currentUser.email) || ''});
+    toast(`${weekLabelOf(weekId)} ${SLOT_T[k]} 저장했습니다.`);
+  }catch(e){ fail(e); }
+}
+
+$('#imgWeek').onchange = e => { inWeek = e.target.value; activeSlot = null; renderImgInput(); };
+$('#imgFile').onchange = e => { const f = e.target.files[0]; if(f && activeSlot) uploadImage(activeSlot, f); e.target.value = ''; };
+$('#imgZones').addEventListener('click', e => {
+  const pick = e.target.closest('[data-pick]');
+  const del = e.target.closest('[data-imgdel]');
+  const zone = e.target.closest('.zone');
+  if(del){
+    const k = del.dataset.imgdel;
+    if(!confirm(`${weekLabelOf(inWeek)} ${SLOT_T[k]} 이미지를 삭제할까요?`)) return;
+    deleteDoc(doc(fs, 'images', imgId(inWeek, k))).then(() => toast('삭제했습니다.')).catch(fail);
+    return;
+  }
+  if(zone){ activeSlot = zone.dataset.slot; renderImgInput(); const z = $(`.zone[data-slot="${activeSlot}"]`); if(z) z.focus(); }
+  if(pick){ activeSlot = pick.dataset.pick; $('#imgFile').click(); }
+});
+$('#imgZones').addEventListener('dragover', e => { const z = e.target.closest('.zone'); if(!z) return; e.preventDefault(); z.classList.add('drag'); });
+$('#imgZones').addEventListener('dragleave', e => { const z = e.target.closest('.zone'); if(z) z.classList.remove('drag'); });
+$('#imgZones').addEventListener('drop', e => {
+  const z = e.target.closest('.zone'); if(!z) return;
+  e.preventDefault(); z.classList.remove('drag');
+  const f = [...e.dataTransfer.files].find(f => /^image\//.test(f.type));
+  if(f){ activeSlot = z.dataset.slot; uploadImage(activeSlot, f); }
+});
+document.addEventListener('paste', e => {
+  if(currentPage !== 'input' || (e.target && e.target.id === 'raw')) return;
+  const item = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
+  if(!item) return;
+  e.preventDefault();
+  if(!activeSlot){ toast('이미지를 넣을 칸을 먼저 클릭하세요.'); return; }
+  uploadImage(activeSlot, item.getAsFile());
+});
+
+// 대시보드 이미지 크게 보기
+document.addEventListener('click', e => {
+  const im = e.target.closest('img[data-zoom]');
+  if(im){ $('#lightbox img').src = im.src; $('#lightbox').classList.add('on'); }
+});
+$('#lightbox').onclick = () => $('#lightbox').classList.remove('on');
+document.addEventListener('keydown', e => { if(e.key === 'Escape') $('#lightbox').classList.remove('on'); });
+
 /* ---------- 로그인 ---------- */
 function showLogin(msg){
   $('#login').classList.add('on');
@@ -799,7 +1035,7 @@ if(!firebaseConfig.apiKey){
   auth = getAuth(app);
   fs = getFirestore(app);
   onAuthStateChanged(auth, user => {
-    unsubs.forEach(u => u()); unsubs = [];
+    unsubs.forEach(u => u()); unsubs = []; stopImages();
     if(!user){
       ready = {reports:false, links:false, meta:false}; firstLoad = true;
       $('#whoAm').textContent = '';
