@@ -256,6 +256,8 @@
     .layout,.layout.no-side{grid-template-columns:1fr}
     .layout #calSide,.layout #linkSide,.layout .center{grid-column:auto;grid-row:auto}
     .side{position:static}
+    .layout #calSide{order:-1}
+    .layout #linkSide{order:1}
     .top .wrap{height:auto;flex-wrap:wrap;padding-top:12px;padding-bottom:8px;gap:8px}
     .brand{font-size:22px}
     .tabs{margin-left:0}
@@ -296,8 +298,11 @@
 </header>
 
 <main class="wrap"><div class="layout" id="layout">
-  <aside class="side" id="calSide">
-    <div class="panel" id="cal"></div>
+  <aside class="side" id="linkSide">
+    <div class="panel">
+      <div class="panel-h"><h3>바로가기</h3><button class="btn ghost sm" id="lkAdd">+ 추가</button></div>
+      <div id="links"></div>
+    </div>
   </aside>
   <div class="center">
   <!-- 입력 -->
@@ -365,11 +370,8 @@
     <div class="card" style="overflow:hidden" id="hist"></div>
   </section>
   </div>
-  <aside class="side" id="linkSide">
-    <div class="panel">
-      <div class="panel-h"><h3>바로가기</h3><button class="btn ghost sm" id="lkAdd">+ 추가</button></div>
-      <div id="links"></div>
-    </div>
+  <aside class="side" id="calSide">
+    <div class="panel" id="cal"></div>
   </aside>
 </div>
 <section class="status-wrap" id="statusWrap"></section>
