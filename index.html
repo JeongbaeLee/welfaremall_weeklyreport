@@ -118,6 +118,10 @@
   .pv-sec{font-size:12px;color:var(--muted);margin:8px 0 2px}
   .pv ul{margin:0;padding-left:18px}
   .pv li{margin:1px 0}
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line2);font-size:14px;line-height:1.45}
+  .pair .ar{color:var(--accent);font-weight:700;text-align:center}
+  .pair select{width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;padding:5px 6px;background:#fff;font-size:13px}
+  .pair select.off{color:var(--muted)}
   .in-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 
   /* 현황 이미지 입력 */
@@ -153,7 +157,7 @@
   .dash-ctrl select{border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:#fff}
 
   .board{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .row{display:grid;grid-template-columns:150px 1fr 1fr;border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:150px minmax(0,1fr);border-top:1px solid var(--line)}
   .row:first-child{border-top:0}
   .row.head{background:var(--head);font-size:14px;color:var(--ink);font-weight:700}
   .row.head > div{padding:11px 20px;border-left:1px solid var(--line)}
@@ -172,7 +176,24 @@
   .items .subs li::before{content:"ㄴ";background:none;width:auto;height:auto;top:0;left:0;font-size:12px;color:var(--muted)}
   .date{display:inline-block;font-size:12px;line-height:1;padding:3px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent);font-weight:600;margin-left:6px;vertical-align:1px;font-variant-numeric:tabular-nums}
   .none{color:var(--muted);font-size:14px}
-  .other{grid-column:2 / 4;padding:0 20px 14px;font-size:14px;color:var(--ink2)}
+  /* 금주 → 차주 흐름 */
+  .row.head > .flow-h{padding:0}
+  .flow{border-left:1px solid var(--line);min-width:0}
+  .fr{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}
+  .fr > div{padding:8px 20px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+  .flow-h .fr > div{padding:11px 20px}
+  .fr > .ar{padding:8px 0;text-align:center;color:var(--accent);font-weight:700;font-size:18px;line-height:1.3}
+  .flow-h .fr > .ar{padding:9px 0}
+  .fr.link{border-top:1px solid var(--line2)}
+  .fr.rest > div{padding:10px 20px 14px}
+  .fr.rest > .ar{padding:0}
+  .fg{font-size:13px;font-weight:700;color:var(--accent);padding:10px 20px 6px}
+  .fr.rest .fg{padding:0 0 4px;color:var(--ink2)}
+  .fr.rest.sep{border-top:1px solid var(--line)}
+  .fr .subs{list-style:none;padding:0;margin:1px 0 0}
+  .fr .subs li{position:relative;color:var(--ink2);font-size:14px;padding-left:16px}
+  .fr .subs li::before{content:"ㄴ";position:absolute;left:0;font-size:12px;color:var(--muted)}
+  .other{border-top:1px solid var(--line2);padding:10px 20px 12px;font-size:14px;color:var(--ink2)}
   .other b{font-weight:600;color:var(--muted);margin-right:6px}
   .dash-empty{padding:60px 20px;text-align:center;color:var(--muted)}
   .foot{margin-top:8px;font-size:12px;color:var(--muted);text-align:right}
@@ -268,7 +289,12 @@
     .cell{border-left:0;border-top:1px solid var(--line2)}
     .cell:first-child{border-top:0}
     .cell[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
-    .other{grid-column:auto}
+    .flow{border-left:0}
+    .fr{grid-template-columns:minmax(0,1fr)}
+    .fr > .ar{padding:0;font-size:0}
+    .fr.link > .ar::before{content:"↓";font-size:16px}
+    .pair{grid-template-columns:minmax(0,1fr)}
+    .pair .ar{display:none}
     .hist .names,.hist .upd{display:none}
   }
 
@@ -488,11 +514,59 @@ function parseAll(text){
   return res;
 }
 
+/* ---------- 금주 ↔ 차주 짝짓기 ---------- */
+// 어느 업무에나 붙는 말은 빼고, 남는 고유한 말(고객사·프로젝트명 등)이 겹치면 같은 업무로 본다
+const COMMON_WORDS = ('주간보고 개발팀 사업팀 영업팀 정산팀 운영팀 복지포인트 복지몰 복지카드 이용약관 합의서 계약서 제안서 기획안 설명회 '
+  + '미팅 보고 검토 진행 작성 협의 협업 계약 요청 확인 확정 착수 완료 준비 제안 대응 전달 전환 오픈 홍보 후속 정리 마무리 내부 법무 '
+  + '날인 기안 공유 회신 대기 수정 예정 현황 일정 방법 관련 자료 지원 업무 회의 논의 발송 등록 제작 기획 개발 연동 입점 입찰 운영 관리 '
+  + '서비스 고객사 기업 복지 인증 신규 추가 변경 방안 이슈 기능 테스트 차주 금주').split(' ').sort((a,b) => b.length - a.length);
+function keyWords(text){
+  const out = new Set();
+  for(let w of text.toLowerCase().split(/[^0-9a-z가-힣]+/)){
+    w = w.replace(/\d+(년|월|일|차|명|건|개사|개|주차|분기)?/g, ' ');
+    for(const c of COMMON_WORDS) w = w.split(c).join(' ');
+    for(const p of w.split(' ')) if(p.length >= 2) out.add(p);
+  }
+  return [...out];
+}
+function pairScore(a, b){
+  let n = 0;
+  for(const x of a) if(b.some(y => x === y || (x.length >= 3 && y.length >= 3 && (x.includes(y) || y.includes(x))))) n++;
+  return n;
+}
+// pairs 는 "금주번호-차주번호" 문자열 배열. memo(금주 문구 → 차주 문구, ''는 연결 없음)는 사람이 정한 짝으로, 자동보다 우선
+function makePairs(thisWeek, nextWeek, memo){
+  const pairs = [], usedA = new Set(), usedB = new Set();
+  const add = (a, b) => { pairs.push(`${a}-${b}`); usedA.add(a); usedB.add(b); };
+  if(memo) thisWeek.forEach((it, a) => {
+    if(!memo.has(it.text)) return;
+    const t = memo.get(it.text);
+    if(t === ''){ usedA.add(a); return; }
+    const b = nextWeek.findIndex((x, i) => x.text === t && !usedB.has(i));
+    if(b >= 0) add(a, b);
+  });
+  const ka = thisWeek.map(i => keyWords(i.text)), kb = nextWeek.map(i => keyWords(i.text)), cand = [];
+  ka.forEach((x, a) => kb.forEach((y, b) => { const n = pairScore(x, y); if(n) cand.push({a, b, n}); }));
+  cand.sort((p, q) => q.n - p.n || p.a - q.a || p.b - q.b);
+  for(const c of cand) if(!usedA.has(c.a) && !usedB.has(c.b)) add(c.a, c.b);
+  return pairs;
+}
+// 화면용: 금주번호 → 차주번호. 저장된 짝이 없는 예전 보고는 자동으로 잇는다
+function pairMap(r){
+  const m = new Map(), used = new Set();
+  for(const p of (r.pairs || makePairs(r.thisWeek, r.nextWeek))){
+    const [a, b] = p.split('-').map(Number);
+    if(r.thisWeek[a] && r.nextWeek[b] && !m.has(a) && !used.has(b)){ m.set(a, b); used.add(b); }
+  }
+  return m;
+}
+
 /* ---------- Firestore 쓰기 ---------- */
 function reportDoc(r){
   const id = wkId(r.year, r.month, r.week);
   return {weekId:id, year:r.year, month:r.month, week:r.week, label:wkLabel(r.year,r.month,r.week),
     name:r.name, thisWeek:r.thisWeek, nextWeek:r.nextWeek, other:r.other, raw:r.raw,
+    pairs:r.pairs || makePairs(r.thisWeek, r.nextWeek),
     updatedAt:stamp(), updatedBy:(auth.currentUser && auth.currentUser.email) || ''};
 }
 async function writeReports(list, old){
@@ -506,14 +580,26 @@ async function writeReports(list, old){
 
 /* ---------- 출력 렌더 ---------- */
 const DATE_RE = /\(?\s*((?:\d{1,2}\/\d{1,2})(?:\s*[~\-]\s*\d{1,2}(?:\/\d{1,2})?)?)\s*\)?\s*$/;
-function itemHTML(it){
+function itemInner(it){
   let text = it.text, date = '';
   const m = text.match(DATE_RE);
   if(m && m.index > 0){ date = m[1].replace(/\s+/g,''); text = text.slice(0, m.index).trim(); }
   const subs = it.subs && it.subs.length ? `<ul class="subs">${it.subs.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>` : '';
-  return `<li>${esc(text)}${date ? `<span class="date">${esc(date)}</span>` : ''}${subs}</li>`;
+  return `${esc(text)}${date ? `<span class="date">${esc(date)}</span>` : ''}${subs}`;
 }
+const itemHTML = it => `<li>${itemInner(it)}</li>`;
 const listHTML = arr => arr && arr.length ? `<ul class="items">${arr.map(itemHTML).join('')}</ul>` : `<div class="none">내용 없음</div>`;
+
+function flowHTML(r){
+  const m = pairMap(r), usedB = new Set(m.values());
+  const onlyA = r.thisWeek.filter((_, a) => !m.has(a)), onlyB = r.nextWeek.filter((_, b) => !usedB.has(b));
+  let h = '';
+  if(m.size) h += `<div class="fg">이어지는 업무 ${m.size}</div>` + [...m].sort((p, q) => p[0] - q[0]).map(([a, b]) =>
+    `<div class="fr link"><div>${itemInner(r.thisWeek[a])}</div><div class="ar">→</div><div>${itemInner(r.nextWeek[b])}</div></div>`).join('');
+  const side = (t, arr) => arr.length ? `<div class="fg">${t} ${arr.length}</div>${listHTML(arr)}` : '';
+  if(onlyA.length || onlyB.length) h += `<div class="fr rest ${m.size ? 'sep' : ''}"><div>${side('금주만', onlyA)}</div><div class="ar"></div><div>${side('차주 신규', onlyB)}</div></div>`;
+  return h || `<div class="fg none">내용 없음</div>`;
+}
 
 let curWeek = null;
 function weekRange(wk){
@@ -558,7 +644,7 @@ function renderDash(){
       </div>
     </div>
     <div class="board">
-      <div class="row head"><div>담당자</div><div>금주 진행사항</div><div>차주 진행예정</div></div>
+      <div class="row head"><div>담당자</div><div class="flow-h"><div class="fr"><div>금주 진행사항</div><div class="ar">→</div><div>차주 진행예정</div></div></div></div>
       ${reps.map(r => `
         <div class="row">
           <div class="cell who">
@@ -568,9 +654,9 @@ function renderDash(){
               <button class="btn ghost sm danger" data-del="${esc(r.name)}">삭제</button>
             </span>
           </div>
-          <div class="cell" data-l="금주 진행사항">${listHTML(r.thisWeek)}</div>
-          <div class="cell" data-l="차주 진행예정">${listHTML(r.nextWeek)}</div>
-          ${r.other && r.other.length ? `<div></div><div class="other">${r.other.map(o=>`<div><b>${esc(o.title)}</b>${o.items.map(i=>esc(i.text)).join(' / ')}</div>`).join('')}</div>` : ''}
+          <div class="flow">${flowHTML(r)}
+            ${r.other && r.other.length ? `<div class="other">${r.other.map(o=>`<div><b>${esc(o.title)}</b>${o.items.map(i=>esc(i.text)).join(' / ')}</div>`).join('')}</div>` : ''}
+          </div>
         </div>`).join('')}
     </div>
     <div class="foot">최종 수정 ${esc(lastRep ? lastRep.updatedAt : '-')}</div>`;
@@ -708,15 +794,26 @@ $('#lkAdd').onclick = () => { lkEdit = -1; renderLinks(); };
 /* ---------- 입력 ---------- */
 let parsed = [];
 let editing = null; // {weekId, name}
+let pairMemo = {};  // 사람이 정한 짝: {이름: Map(금주 문구 → 차주 문구 | '')}
+const rememberPairs = r => { const m = pairMap(r); pairMemo[r.key] = new Map(r.thisWeek.map((it, a) => [it.text, m.has(a) ? r.nextWeek[m.get(a)].text : ''])); };
+const pvItem = it => `${esc(it.text)}${it.subs.map(s=>`<br><span class="sub">ㄴ ${esc(s)}</span>`).join('')}`;
+function pairEditHTML(r){
+  const m = pairMap(r), usedB = new Set(m.values());
+  const onlyB = r.nextWeek.filter((_, b) => !usedB.has(b));
+  return `<div class="pv-sec">금주 진행사항 ${r.thisWeek.length}건 → 차주 진행예정 ${r.nextWeek.length}건 · 잘못 이어진 업무는 오른쪽에서 바꿔 주세요.</div>
+    ${r.thisWeek.map((it, a) => `<div class="pair"><div>${pvItem(it)}</div><div class="ar">${m.has(a) ? '→' : ''}</div>
+      <select data-pair="${a}" class="${m.has(a) ? '' : 'off'}" aria-label="이어지는 차주 업무"><option value="">연결 없음 (금주만)</option>${r.nextWeek.map((n, b) => `<option value="${b}" ${m.get(a) === b ? 'selected' : ''}>${esc(n.text)}</option>`).join('')}</select></div>`).join('') || '<div class="sub">금주 진행사항 없음</div>'}
+    ${onlyB.length ? `<div class="pv-sec" style="margin-top:12px">차주 신규 ${onlyB.length}건</div><ul>${onlyB.map(it => `<li>${pvItem(it)}</li>`).join('')}</ul>` : ''}`;
+}
 function renderPreview(){
   const box = $('#preview');
   parsed = parseAll($('#raw').value);
+  parsed.forEach((r, i) => { r.key = r.name || '#' + i; r.pairs = makePairs(r.thisWeek, r.nextWeek, pairMemo[r.key]); });
   $('#pvCount').textContent = parsed.length ? `${parsed.length}건 인식` : '';
   if(!parsed.length){
     box.innerHTML = `<div class="pv-empty">왼쪽에 주간보고를 붙여넣으면 이름·주차·항목이 자동으로 인식됩니다.</div>`;
     $('#saveBtn').disabled = true; return;
   }
-  const li = it => `<li>${esc(it.text)}${it.subs.map(s=>`<br><span class="sub">ㄴ ${esc(s)}</span>`).join('')}</li>`;
   box.innerHTML = parsed.map((r,i) => `
     <div class="pv" data-i="${i}">
       <div class="pv-meta">
@@ -726,10 +823,7 @@ function renderPreview(){
         <label><input class="num" data-f="week" type="number" min="1" max="6" value="${r.week ?? ''}">주차</label>
       </div>
       <div class="pv-msg"></div>
-      <div class="pv-sec">금주 진행사항 ${r.thisWeek.length}건</div>
-      <ul>${r.thisWeek.map(li).join('') || '<li class="sub">없음</li>'}</ul>
-      <div class="pv-sec">차주 진행예정 ${r.nextWeek.length}건</div>
-      <ul>${r.nextWeek.map(li).join('') || '<li class="sub">없음</li>'}</ul>
+      <div class="pv-pairs">${pairEditHTML(r)}</div>
       ${r.other.map(o=>`<div class="pv-sec">${esc(o.title)} ${o.items.length}건</div><ul>${o.items.map(it=>`<li>${esc(it.text)}</li>`).join('')}</ul>`).join('')}
     </div>`).join('');
   box.querySelectorAll('.pv input').forEach(inp => inp.addEventListener('input', e => {
@@ -741,6 +835,16 @@ function renderPreview(){
   }));
   validate();
 }
+$('#preview').addEventListener('change', e => {
+  const sel = e.target.closest('[data-pair]'); if(!sel) return;
+  const pv = sel.closest('.pv'), r = parsed[+pv.dataset.i], a = +sel.dataset.pair, b = sel.value;
+  // 차주 업무 하나는 금주 업무 하나에만 잇는다 (이미 이어져 있으면 옮긴다)
+  r.pairs = [...pairMap(r)].filter(([x, y]) => x !== a && String(y) !== b).map(([x, y]) => `${x}-${y}`);
+  if(b !== '') r.pairs.push(`${a}-${b}`);
+  rememberPairs(r);
+  pv.querySelector('.pv-pairs').innerHTML = pairEditHTML(r);
+  const again = pv.querySelector(`[data-pair="${a}"]`); if(again) again.focus();
+});
 function validate(){
   let ok = true;
   document.querySelectorAll('#preview .pv').forEach(el => {
@@ -773,6 +877,7 @@ async function doSave(){
 function startEdit(name){
   const r = db.weeks[curWeek].reports[name];
   editing = {weekId: curWeek, name};
+  pairMemo = {}; rememberPairs({...r, key:name});
   $('#raw').value = r.raw || rebuildRaw(r, db.weeks[curWeek]);
   $('#editMsg').textContent = `${db.weeks[curWeek].label} · ${name} 님 보고를 수정 중입니다. 원문을 고친 뒤 저장하세요.`;
   $('#editBar').classList.add('on');
@@ -781,7 +886,7 @@ function startEdit(name){
   renderPreview();
 }
 function exitEdit(){
-  editing = null;
+  editing = null; pairMemo = {};
   $('#editBar').classList.remove('on');
   $('#saveBtn').textContent = '저장하고 대시보드 보기';
 }
@@ -835,7 +940,7 @@ document.addEventListener('click', e => {
   if(t.dataset.open){ curWeek = t.dataset.open; go('dash'); }
 });
 $('#raw').addEventListener('input', renderPreview);
-$('#clearRaw').onclick = () => { $('#raw').value = ''; renderPreview(); };
+$('#clearRaw').onclick = () => { pairMemo = {}; $('#raw').value = ''; renderPreview(); };
 $('#saveBtn').onclick = doSave;
 $('#editCancel').onclick = () => { exitEdit(); $('#raw').value = ''; renderPreview(); go('dash'); };
 
