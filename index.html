@@ -221,6 +221,7 @@
   .ptbl th,.ptbl td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:middle}
   .ptbl th{background:var(--head);font-weight:700;color:var(--ink);text-align:center}
   .ptbl td.n{text-align:right;white-space:nowrap}
+  .ptbl td.c{text-align:center}
   .ptbl tbody tr:nth-child(even) td{background:#fafbfd}
   .zone-tbl{width:100%;max-height:170px;overflow:hidden;align-self:flex-start}
   .zone-tbl .ptbl{font-size:10px;line-height:1.3}
@@ -1182,14 +1183,40 @@ const getTables = x => { try{ return JSON.parse(x.tables) || []; }catch(e){ retu
 const tableRows = x => getTables(x).reduce((a, t) => a + t.length, 0);
 const tableCols = x => Math.max(0, ...getTables(x).map(t => Math.max(0, ...t.map(r => r.reduce((a, c) => a + cellObj(c).c, 0)))));
 const isNum = v => /^[-+(]?[₩$]?\s?[\d,]+(\.\d+)?\)?\s?(%|원|건|개|명|만원|억|천원|백만원|회|p|%p)?$/i.test(v);
+// 셀마다 실제 열 번호를 구한다 (병합 셀 때문에 배열 순서와 다를 수 있음)
+function colIndex(rows){
+  const busy = [];
+  return rows.map((r, y) => { let x = 0; return r.map(c0 => {
+    const c = cellObj(c0);
+    while(busy[y] && busy[y][x]) x++;
+    const at = x;
+    for(let i = y; i < y + c.r; i++) for(let j = at; j < at + c.c; j++) (busy[i] = busy[i] || [])[j] = true;
+    x += c.c; return at;
+  }); });
+}
+// 가운데 정렬할 열: 상태·담당자류. '진행현황'은 값이 모두 짧을 때(입점 제안, 계약 완료 등)만 상태로 본다
+function centerCols(rows, headN, at){
+  const set = new Set();
+  rows.slice(0, headN).forEach((r, y) => r.forEach((c0, i) => {
+    const c = cellObj(c0), h = c.t.replace(/\s/g, ''), x = at[y][i];
+    if(c.c > 1) return;
+    if(/상태|담당|진척/.test(h)) set.add(x);
+    else if(/^진행(현황|상황|단계)?$/.test(h)){
+      const vals = rows.slice(headN).flatMap((r2, k) => r2.filter((_, n) => at[headN + k][n] === x).map(v => cellObj(v).t));
+      if(vals.some(Boolean) && vals.every(v => v.length <= 8)) set.add(x);
+    }
+  }));
+  return set;
+}
 function tablesHTML(x){
   return getTables(x).map(rows => {
     // 첫 줄(첫 줄의 세로 병합이 걸친 줄까지)은 머리글로 본다
     const headN = Math.max(1, ...(rows[0] || []).map(c => cellObj(c).r));
-    const tr = (r, tag) => `<tr>${r.map(c0 => { const c = cellObj(c0);
-      const cls = tag === 'td' && c.t && isNum(c.t) ? ' class="n"' : '';
+    const at = colIndex(rows), ctr = centerCols(rows, headN, at);
+    const tr = (r, tag, y) => `<tr>${r.map((c0, i) => { const c = cellObj(c0);
+      const cls = tag !== 'td' ? '' : ctr.has(at[y][i]) ? ' class="c"' : c.t && isNum(c.t) ? ' class="n"' : '';
       return `<${tag}${c.c > 1 ? ` colspan="${c.c}"` : ''}${c.r > 1 ? ` rowspan="${c.r}"` : ''}${cls}>${esc(c.t).replace(/\n/g, '<br>')}</${tag}>`; }).join('')}</tr>`;
-    return `<div class="tbl-wrap"><table class="ptbl"><thead>${rows.slice(0, headN).map(r => tr(r, 'th')).join('')}</thead><tbody>${rows.slice(headN).map(r => tr(r, 'td')).join('')}</tbody></table></div>`;
+    return `<div class="tbl-wrap"><table class="ptbl"><thead>${rows.slice(0, headN).map((r, y) => tr(r, 'th', y)).join('')}</thead><tbody>${rows.slice(headN).map((r, y) => tr(r, 'td', headN + y)).join('')}</tbody></table></div>`;
   }).join('');
 }
 async function uploadTable(k, tables){
